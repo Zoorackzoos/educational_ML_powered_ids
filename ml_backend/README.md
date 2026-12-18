@@ -48,7 +48,7 @@ On startup the log should show `Loaded random forest (70 features, ...)`. The se
 ### Using the program
 
 1. Start the website too (`npm run dev` in the repo root) and open the **ML observation deck** page. (Flask itself no longer serves a page; `http://127.0.0.1:5000/health` just reports ok.)
-2. Click **Input Data** and choose an `.xlsx` file. There is a `test_data.xlsx` file in the `ML-IDS/` directory for you to use. You can also download network data from https://data.mendeley.com/datasets/pkskt3fv3v/1 if you want to test a large amount. ML inference starts as soon as the file is chosen.
+2. Click **Input Data** and choose an `.xlsx` file. There is a `input_data_files/test_data.xlsx` file in the `ML-IDS/` directory for you to use. You can also download network data from https://data.mendeley.com/datasets/pkskt3fv3v/1 if you want to test a large amount. ML inference starts as soon as the file is chosen.
 3. The bar chart updates with the ML classifications, the **Alerts** list fills with one row per non-normal data, and the status line next to the button reports how many rows were classified or skipped.
 
 ### Run the tests

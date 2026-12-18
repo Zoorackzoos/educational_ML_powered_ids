@@ -140,7 +140,7 @@
         }
 
         /* Light Mode: Move Circle Left */
-        .universal_parent_div[data-theme="light"],
+        .universal_parent_div[data-theme="light"] /* if you put a comma here then my moving circle pin dark mode animation doesn't work. so don't do that. */
         .toggle_switch_circle_pin {
             transform: translateX(0);
         }
