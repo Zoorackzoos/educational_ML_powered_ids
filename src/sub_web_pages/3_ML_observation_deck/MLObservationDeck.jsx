@@ -11,10 +11,29 @@ import '../../App.css';
 import NavigationBar from "../1_reuseable_components/NavigationBar.jsx";
 import StackedBarChart from "./StackedBarChart.jsx";
 import AlertsTable from "./AlertsTable.jsx";
-import { predictFile } from "./api.js";
 import { attackDescriptions, infoPopups } from "./classInfo.js";
 
-const inputDatafilesMap = import.meta.glob("../../../ml_backend/input_data_files/*", { eager: true, query: '?url', import: 'default' });
+/*
+    The pre-packaged data files from ml_backend/input_data_files/.
+
+    Vite turns each file into a url that works both in `npm run dev` and in the built site
+    (on GitHub Pages the file gets a new hashed name, which is why the url has to come from here
+    instead of being typed out by hand).
+
+    The glob gives an object like:
+    { "../../../ml_backend/input_data_files/test_data_1.xlsx": "/educational_ids/assets/test_data_1-AbC123.xlsx", ... }
+    so it's turned into a list like [{name: "test_data_1.xlsx", url: "..."}, ...]
+
+    To add another file: drop it in ml_backend/input_data_files/. It shows up in the dropdown by itself.
+*/
+const inputDataFilesGlob = import.meta.glob(
+    "../../../ml_backend/input_data_files/*",
+    { eager: true, query: '?url', import: 'default' }
+);
+
+const websiteInputDataFiles = Object.entries(inputDataFilesGlob).map(
+    ([path, url]) => ({ name: path.split('/').pop(), url })
+);
 
 function MLObservationDeck({ darkMode, setDarkMode })
 {
@@ -27,75 +46,24 @@ function MLObservationDeck({ darkMode, setDarkMode })
 
     const [isLoading, setIsLoading] = useState(false);
     const [status, setStatus] = useState({ message: "Your data input feedback will appear here!", isError: false });
-    const [result, setResult] = useState(null);      // whatever the backend sent back
+    const [result, setResult] = useState(null);      // whatever the model sent back
     const [openInfo, setOpenInfo] = useState(null);  // key into infoPopups, or null
 
     // from the dropdown of data that comes from the website, not the user
-    const [selectedWebsiteInputData,setSelectedWebsiteInputData] = useState("test_data_1.xlsx");
+    const [selectedWebsiteInputData, setSelectedWebsiteInputData] = useState(
+        websiteInputDataFiles[0]?.name ?? ""
+    );
 
-    async function handleFileChosen(
-        event,
-        webDataBool=false
-    )
+    // runs the model on a File and shows the result. used by both the user upload and the website data.
+    async function analyzeFile(file)
     {
-        console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> handleFileChosen")
-        console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> handleFileChosen --> event =",event)
-
-        let file;
-
-        if (webDataBool === false)
-        {
-            console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> handleFileChosen --> taking in user data...")
-            file = event.target.files[0];
-            if (!file) return;
-            console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> handleFileChosen --> file =",file)
-        }
-        else // (webDataBool === true)
-        {
-            console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> handleFileChosen --> taking in website data...")
-
-            // Get an array of all resolved file URLs in that folder
-            const fileUrls = Object.values(inputDatafilesMap);
-
-            if (fileUrls.length === 0) return;
-
-            // Fetch the first file that matches the name of selectedWebsiteInputData
-            let correctFilePathURL = "ml_backend/input_data_files/test_data_1.xlsx";
-            try
-            {
-                const beginningPieceOfPath = "src/sub_web_pages/3_ML_observation_deck/";
-                for(let i=0; i < fileUrls.length; i++)
-                {
-                    console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> handleFileChosen --> fileUrls[i].toString() =",fileUrls[i].toString());
-                    const fullPathName = beginningPieceOfPath + selectedWebsiteInputData;
-                    if (fullPathName === fileUrls[i].toString())
-                    {
-                        correctFilePathURL = fileUrls[i].toString();
-                    }
-                }
-            } catch( error )
-            {
-                if (error.code === 'ENOENT')
-                {
-                    console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> handleFileChosen --> File not found. defaulting to \"test_data_1\"");
-                }
-            }
-
-            const response = await fetch(correctFilePathURL);
-            const blob = await response.blob();
-            const fileName = correctFilePathURL.split('/').pop();
-
-            file = new File([blob], fileName, { type: blob.type });
-            console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> handleFileChosen --> file =",file)
-        }
+        console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> analyzeFile --> file =", file);
 
         setIsLoading(true);
         setStatus({ message: `Reading ${file.name}...`, isError: false });
 
         try
         {
-            console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> handleFileChosen --> try branch...");
-
             // loaded on demand so the other pages don't download the ML code
             const { predictFile } = await import("./inference.js");
             const data = await predictFile(
@@ -117,31 +85,65 @@ function MLObservationDeck({ darkMode, setDarkMode })
         }
         catch (error)
         {
-            console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> handleFileChosen --> catch branch...")
-
             console.error(error);
             setStatus({ message: error.message, isError: true });
         }
         finally
         {
-            console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> handleFileChosen --> finally branch...")
-
             setIsLoading(false);
-            event.target.value = "";  // so choosing the same file again still fires onChange
         }
     }
 
-    async function changePrePackagedWebsite(event)
+    // data from the user's computer
+    async function handleFileChosen(event)
     {
-        console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> changePrePackagedWebsite");
-        console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> event.target.value =",event.target.value);
+        console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> handleFileChosen");
+
+        const file = event.target.files[0];
+        if (!file) return;
+
+        await analyzeFile(file);
+
+        event.target.value = "";  // so choosing the same file again still fires onChange
+    }
+
+    function changePrePackagedWebsite(event)
+    {
         setSelectedWebsiteInputData(event.target.value);
     }
 
+    // data that comes with the website
     async function handlePrePackagedWebsiteData()
     {
         console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> handlePrePackagedWebsiteData");
-        handleFileChosen(event,true);
+
+        const chosen = websiteInputDataFiles.find((f) => f.name === selectedWebsiteInputData);
+        if (!chosen)
+        {
+            setStatus({ message: `Could not find ${selectedWebsiteInputData} in the website's data files.`, isError: true });
+            return;
+        }
+
+        setIsLoading(true);
+        setStatus({ message: `Downloading ${chosen.name}...`, isError: false });
+
+        let file;
+        try
+        {
+            const response = await fetch(chosen.url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const blob = await response.blob();
+            file = new File([blob], chosen.name, { type: blob.type });
+        }
+        catch (error)
+        {
+            console.error(error);
+            setStatus({ message: `Could not download ${chosen.name}.`, isError: true });
+            setIsLoading(false);
+            return;
+        }
+
+        await analyzeFile(file);
     }
 
     return (
@@ -181,16 +183,18 @@ function MLObservationDeck({ darkMode, setDarkMode })
                     {/* for data that comes pre-packaged from the website. not the user. */}
                     <div className="ml_observation_deck__upload_bar__data_input_section">
                         <select
-                            value = {selectedWebsiteInputData}
-                            onChange = {changePrePackagedWebsite}
+                            value={selectedWebsiteInputData}
+                            onChange={changePrePackagedWebsite}
+                            disabled={isLoading}
                         >
-                            <option>test_data_1.xlsx</option>
-                            <option>IDS2025.xlsx</option>
+                            {websiteInputDataFiles.map((f) => (
+                                <option key={f.name} value={f.name}>{f.name}</option>
+                            ))}
                         </select>
                         <button
                             type="button"
                             className="ml_observation_deck__upload_button"
-                            disabled={isLoading}
+                            disabled={isLoading || websiteInputDataFiles.length === 0}
                             onClick={handlePrePackagedWebsiteData}
                         >
                             Process selected data
