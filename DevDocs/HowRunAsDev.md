@@ -1,7 +1,11 @@
 # HowRunAsDev.md
 
+how to run as a developer.
 ```bash
 npm run dev
 ```
 
-at some point we're gonna have to serve this which means integration with github's ez pz serve thingy. but path's ez.
+it's a rule of thumb that when you're deploying to github pages, runj the build action
+```bash
+npm run build
+```
