@@ -26,7 +26,7 @@ function MLObservationDeck({ darkMode, setDarkMode })
     const fileInputRef = useRef(null);
 
     const [isLoading, setIsLoading] = useState(false);
-    const [status, setStatus] = useState({ message: "", isError: false });
+    const [status, setStatus] = useState({ message: "Your data input feedback will appear here!", isError: false });
     const [result, setResult] = useState(null);      // whatever the backend sent back
     const [openInfo, setOpenInfo] = useState(null);  // key into infoPopups, or null
 
@@ -152,8 +152,9 @@ function MLObservationDeck({ darkMode, setDarkMode })
 
             <main className="ml_observation_deck__main_content">
 
-                {/* Upload bar for data that comes from the user. */}
                 <div className="ml_observation_deck__upload_bar">
+
+                    {/* Upload bar for data that comes from the user. */}
                     <div className="ml_observation_deck__upload_bar__data_input_section">
                         <button
                             type="button"
@@ -161,7 +162,7 @@ function MLObservationDeck({ darkMode, setDarkMode })
                             disabled={isLoading}
                             onClick={() => fileInputRef.current.click()}
                         >
-                            Input Data
+                            Upload Data & Analyze
                         </button>
                         <input
                             ref={fileInputRef}
@@ -170,8 +171,10 @@ function MLObservationDeck({ darkMode, setDarkMode })
                             hidden
                             onChange={handleFileChosen}
                         />
+                    </div>
 
-                        {/* for data that comes pre-packaged from the website. not the user. */}
+                    {/* for data that comes pre-packaged from the website. not the user. */}
+                    <div className="ml_observation_deck__upload_bar__data_input_section">
                         <select
                             value = {selectedWebsiteInputData}
                             onChange = {changePrePackagedWebsite}
@@ -189,16 +192,18 @@ function MLObservationDeck({ darkMode, setDarkMode })
                         </button>
                     </div>
 
-                    <span
-                        role="status"
-                        className={
-                            status.isError
-                                ? "ml_observation_deck__status ml_observation_deck__status--error"
-                                : "ml_observation_deck__status"
-                        }
-                    >
-                        {status.message}
-                    </span>
+                    <div className="ml_observation_deck__upload_bar__data_input_section">
+                        <span
+                            role="status"
+                            className={
+                                status.isError
+                                    ? "ml_observation_deck__status ml_observation_deck__status--error"
+                                    : "ml_observation_deck__status"
+                            }
+                        >
+                            {status.message}
+                        </span>
+                    </div>
                 </div>
 
                 {/* What each attack type is */}
