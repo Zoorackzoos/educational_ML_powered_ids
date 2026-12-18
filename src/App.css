@@ -312,3 +312,241 @@
         padding-left: 1.5em;
         margin: 0 0 1em;
     }
+
+/* ML observation deck page */
+    .ml_observation_deck__main_content {
+        padding: 15px 20px;
+
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    /* Upload bar */
+        .ml_observation_deck__upload_bar {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .ml_observation_deck__upload_button {
+            background-color: var(--button-background);
+            color: var(--button-text);
+
+            border: var(--border-and-border-color);
+            border-radius: var(--border-radius);
+
+            padding: 7px 15px;
+            font-size: 18px;
+
+            cursor: pointer;
+        }
+
+        .ml_observation_deck__upload_button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .ml_observation_deck__status {
+            font-size: 14px;
+        }
+
+        .ml_observation_deck__status--error {
+            color: #ff7b7b;
+        }
+
+    /* Attack description cards */
+        .ml_observation_deck__attack_cards {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .ml_observation_deck__attack_card {
+            flex: 1 1 250px;
+
+            border: var(--border-and-border-color);
+            border-radius: var(--border-radius);
+
+            background-color: var(--button-background);
+            color: var(--page-text);
+
+            padding: 10px;
+        }
+
+        .ml_observation_deck__attack_card h3 {
+            margin-bottom: 6px;
+        }
+
+    /* Shared section heading */
+        .ml_observation_deck__section_title {
+            font-size: 20px;
+            font-weight: normal;
+        }
+
+    /* Stacked bar chart */
+        .ml_observation_deck__chart {
+            border: var(--border-and-border-color);
+            border-radius: var(--border-radius);
+
+            background-color: var(--button-background);
+            color: var(--page-text);
+
+            padding: 10px 15px 15px;
+        }
+
+        .ml_observation_deck__chart_legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+
+            margin: 8px 0 12px;
+            font-size: 14px;
+        }
+
+        .ml_observation_deck__chart_legend_item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ml_observation_deck__chart_legend_swatch {
+            width: 12px;
+            height: 12px;
+            display: inline-block;
+        }
+
+        .ml_observation_deck__chart_bar {
+            display: flex;
+            width: 100%;
+            height: 60px;
+
+            border: 1px solid gray;
+            overflow: hidden;
+        }
+
+        .ml_observation_deck__chart_segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            color: white;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+
+            border-right: 1.5px solid white;
+        }
+
+        .ml_observation_deck__chart_segment:last-child {
+            border-right: none;
+        }
+
+        .ml_observation_deck__chart_empty {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            opacity: 0.7;
+            font-size: 14px;
+        }
+
+    /* Alerts table */
+        .ml_observation_deck__alerts {
+            border: var(--border-and-border-color);
+            border-radius: var(--border-radius);
+
+            background-color: var(--button-background);
+            color: var(--page-text);
+
+            padding: 10px 15px 15px;
+        }
+
+        .ml_observation_deck__alerts_header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+
+            margin-bottom: 8px;
+        }
+
+        .ml_observation_deck__alerts_total {
+            font-size: 16px;
+        }
+
+        .ml_observation_deck__alerts_scroll {
+            max-height: 360px;
+            overflow: auto;
+        }
+
+        .ml_observation_deck__alerts_table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .ml_observation_deck__alerts_table th,
+        .ml_observation_deck__alerts_table td {
+            border: var(--border-and-border-color);
+            padding: 8px;
+            text-align: center;
+        }
+
+        .ml_observation_deck__alerts_table th {
+            position: sticky;
+            top: 0;
+
+            background-color: var(--navigation-bar-background);
+            white-space: nowrap;
+        }
+
+        .ml_observation_deck__info_button {
+            width: 20px;
+            height: 20px;
+
+            margin-left: 4px;
+
+            border: var(--border-and-border-color);
+            border-radius: 50%;
+
+            background-color: var(--button-background);
+            color: var(--button-text);
+
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+    /* "i" button popup */
+        .ml_observation_deck__modal_backdrop {
+            position: fixed;
+            inset: 0;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        .ml_observation_deck__modal {
+            width: min(600px, 90vw);
+
+            border: var(--border-and-border-color);
+            border-radius: var(--border-radius);
+
+            background-color: var(--page-background);
+            color: var(--page-text);
+
+            padding: 20px;
+
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .ml_observation_deck__modal p {
+            white-space: pre-line;
+        }

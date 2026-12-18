@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "backend": "python ml_backend/app.py"
   },
   "dependencies": {
     "react": "^19.3.1",

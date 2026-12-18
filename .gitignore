@@ -22,3 +22,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# ML backend (Python / Flask)
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+ml_backend/data/input/*
+ml_backend/data/output/*
+!ml_backend/data/input/.gitkeep
+!ml_backend/data/output/.gitkeep

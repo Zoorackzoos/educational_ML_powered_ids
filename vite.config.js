@@ -4,4 +4,11 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  server: {
+    // The ML observation deck calls /api/... ; during development Vite forwards
+    // those requests to the Flask backend in ml_backend/ (python app.py).
+    proxy: {
+      '/api': 'http://127.0.0.1:5000',
+    },
+  },
 })
