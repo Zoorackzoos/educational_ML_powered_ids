@@ -90,13 +90,18 @@ function MLObservationDeck({ darkMode, setDarkMode })
         }
 
         setIsLoading(true);
-        setStatus({ message: `Running inference on ${file.name}...`, isError: false });
+        setStatus({ message: `Reading ${file.name}...`, isError: false });
 
         try
         {
-            console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> handleFileChosen --> try branch...")
+            console.log("src/sub_web_pages/3_ML_observation_deck/MLObservationDeck.jsx --> MLObservationDeck --> handleFileChosen --> try branch...");
 
-            const data = await predictFile(file);
+            // loaded on demand so the other pages don't download the ML code
+            const { predictFile } = await import("./inference.js");
+            const data = await predictFile(
+                file,
+                (message) => setStatus({ message, isError: false })
+            );
             setResult(data);
 
             let message = `${data.scored_rows.toLocaleString()} flows classified from ${file.name}.`;

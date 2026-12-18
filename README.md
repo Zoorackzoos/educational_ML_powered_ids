@@ -1,41 +1,28 @@
 # README.md
 
-## What is this project
-This is a educational machine learning powered IDS! You can use it to learn about cybersecurity and also observe what is malicious or benign (not malicious) internet traffic by using our machine learning model. 
-  
-View the web page [here](https://zoorackzoos.github.io/educational_ML_powered_ids/)!
-
 ## how run
-The ML observation deck needs the Python backend running next to the website,
-so there are two terminals. Every other page works with just `npm run dev`.
-
-**One-time setup**
 ```bash
 npm install
-
-# from the ml_backend folder
-cd ml_backend
-py -m venv .venv                  # Windows (mac/linux: python3 -m venv .venv)
-.venv\Scripts\Activate.ps1       # Windows (mac/linux: source .venv/bin/activate)
-pip install -r requirements.txt
-cd ..
-```
-
-**Every time**
-```bash
-# terminal 1 - the ML model (Flask, http://127.0.0.1:5000), venv must be active
-npm run backend
-
-# terminal 2 - the website (Vite)
 npm run dev
 ```
-Then open the Vite link and go to *ML observation deck*. Click **Input Data** and pick
-`ml_backend/test_data.xlsx` (or any .csv/.xlsx with the model's 70 feature columns).
+That's everything, including the ML observation deck. The ML model runs inside the browser
+(no server), so it also works on GitHub Pages.
 
-If the deck says it can't reach the backend, terminal 1 isn't running.
+On the deck, click **Input Data** and pick `ml_backend/test_data.xlsx` (or any .csv/.xlsx
+with the model's 70 feature columns). The first upload downloads the ~27 MB model, later ones are instant.
 
-## how the ML observation deck is wired up
-- `src/sub_web_pages/3_ML_observation_deck/` - the React page (upload, bar chart, alerts table, "i" popups).
-- `ml_backend/` - the Flask API + random forest model. Details/limitations in `ml_backend/README.md`.
-- `vite.config.js` forwards any `/api/...` request from the website to Flask, so the page just calls `/api/model2/predict`.
-- Backend tests: `cd ml_backend && python -m pytest`
+## deploying (GitHub Pages)
+Pushing to `master` runs `.github/workflows/deploy.yml`, which builds and publishes the site.
+The site lives at `/educational_ids/`, which is set in `vite.config.js` (`base`) and `src/App.jsx` (`basename`).
+Change both if the repo is ever renamed.
+
+## how the ML observation deck works
+- `src/sub_web_pages/3_ML_observation_deck/` - the page.
+  - `inference.js` reads the csv/xlsx, checks the columns, and runs the model with onnxruntime-web (WebAssembly).
+  - `modelFeatures.json` - the 70 column names the model needs + its 4 class names.
+- `public/models/random_forest.onnx` - the model. It is the original scikit-learn random forest converted to ONNX.
+- `ml_backend/` - the original Python side. **Not needed to run the site.** It is kept because it
+  holds the source model (`random_forest.joblib`), the script that makes the .onnx file, and `test_data.xlsx`.
+  - If the model is ever retrained: replace the .joblib, then `cd ml_backend && python export_onnx.py`
+    (needs `pip install -r requirements.txt skl2onnx onnx onnxruntime`) and commit the new .onnx and modelFeatures.json.
+  - `ml_backend/app.py` is the old Flask server (`npm run backend`); nothing in the website uses it anymore.
