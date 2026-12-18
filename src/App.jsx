@@ -32,7 +32,7 @@ function App()
 
     return (
         <BrowserRouter
-            basename="/educational_ids"
+            basename="/educational_ML_powered_ids"
         >
 
             <Routes>
