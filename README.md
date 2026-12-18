@@ -13,7 +13,7 @@ with the model's 70 feature columns). The first upload downloads the ~27 MB mode
 
 ## deploying (GitHub Pages)
 Pushing to `master` runs `.github/workflows/deploy.yml`, which builds and publishes the site.
-The site lives at `/educational_ids/`, which is set in `vite.config.js` (`base`) and `src/App.jsx` (`basename`).
+The site lives at `/educational_ML_powered_ids/`, which is set in `vite.config.js` (`base`) and `src/App.jsx` (`basename`).
 Change both if the repo is ever renamed.
 
 ## how the ML observation deck works
