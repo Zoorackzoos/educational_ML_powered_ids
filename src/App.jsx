@@ -31,7 +31,9 @@ function App()
     const [darkMode, setDarkMode] = useState(true);
 
     return (
-        <BrowserRouter>
+        <BrowserRouter
+            basename="/educational_ids"
+        >
 
             <Routes>
 
