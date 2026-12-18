@@ -7,14 +7,16 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "backend": "python ml_backend/app.py"
+    "preview": "vite preview"
   },
   "dependencies": {
+    "onnxruntime-web": "^1.31.1",
+    "papaparse": "^5.7.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.5",
+    "read-excel-file": "^9.3.29",
     "remark-breaks": "^4.0.0",
     "remark-gfm": "^4.0.1"
   },
